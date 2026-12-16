@@ -1,4 +1,6 @@
-from src.models import Bill, Parameters, TenantBlacklistEntry, TenantSettlement, ApartmentSettlement, Transfer
+import pytest
+
+from src.models import Bill, Parameters, TenantBlacklistEntry, TenantSettlement, ApartmentSettlement, Transfer, ApartmentEvent
 from src.manager import Manager
 
 
@@ -145,3 +147,15 @@ def test_transfer_valid_with_tenant_agreement():
     is_valid = manager.check_transfers_tenant()
     assert is_valid == False
 
+def test_apartment_events_report_invalid_apartment():
+    manager = Manager(Parameters())
+    with pytest.raises(ValueError):
+        manager.generate_apartment_events_report('non-existing-apartment')
+
+def test_get_debtors_invalid_month():
+    manager = Manager(Parameters())
+
+    with pytest.raises(ValueError):
+        manager.get_debtors('apart-polanka', 2025, 0)
+    with pytest.raises(ValueError):
+        manager.get_debtors('apart-polanka', 2025, 13)
